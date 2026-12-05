@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Past searches</h2><a class="btn secondary" href="/">New search</a></div>
+  <p class="muted">From the reports folder. Use this to compare runs after changing prompts or settings.</p>
+  <table>
+    <tr><th>Saved</th><th>Dates</th><th>Lodges</th><th>Priced</th><th>Steps</th><th>Clicks</th><th>Cost</th><th>Total time</th><th>Avg queue</th><th>Avg agent</th><th>Concurrency</th><th>Report</th></tr>
+    {% for h in history %}
+    <tr><td>{{ h.saved }}</td><td>{{ h.dates }}</td><td>{{ h.lodges }}</td><td>{{ h.priced }}</td><td>{{ h.steps }}</td><td>{{ h.clicks }}</td>
+      <td>${{ '%.2f'|format(h.cost) }}</td><td>{{ h.wall }}</td><td>{{ h.queue }}</td><td>{{ h.agent }}</td><td>{{ h.concurrency }}</td>
+      <td>{% if h.html %}<a href="/reports/{{ h.html }}">open</a>{% endif %}</td></tr>
+    {% else %}
+    <tr><td colspan="12" class="muted">No saved searches yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

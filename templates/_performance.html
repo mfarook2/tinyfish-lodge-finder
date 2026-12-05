@@ -1,0 +1,145 @@
+{# Performance & diagnostics. `d` = diagnostics.search_diagnostics(...). Used by the web tab and the saved report. #}
+{% set t = d.totals %}
+{% macro secs(v) %}{{ ('%.1fs'|format(v)) if v is not none else '—' }}{% endmacro %}
+{% macro ms(v) %}{{ (v|string + ' ms') if v is not none else '—' }}{% endmacro %}
+
+<div class="card">
+  <h2>Search performance</h2>
+  <div class="stats">
+    <div class="stat"><b>{{ secs(t.wall_s) }}</b><span>total time</span></div>
+    <div class="stat"><b>{{ t.priced_lodges }}/{{ t.lodges }}</b><span>lodges with comparable price</span></div>
+    <div class="stat"><b>{{ t.steps }}</b><span>agent steps</span></div>
+    <div class="stat"><b>{{ t.clicks }}</b><span>clicks</span></div>
+    <div class="stat"><b>${{ '%.2f'|format(t.cost_usd) }}</b><span>cost</span></div>
+    <div class="stat"><b>{{ ('$%.2f'|format(t.cost_per_priced_lodge)) if t.cost_per_priced_lodge is not none else '—' }}</b><span>per priced lodge</span></div>
+  </div>
+  <table style="margin-top:18px">
+    <tr><th>Latency</th><th>Average</th><th>Max</th><th>Total</th><th>What it is</th></tr>
+    <tr><td>Queue wait</td><td>{{ secs(t.queue_s_avg) }}</td><td>{{ secs(t.queue_s_max) }}</td><td>{{ secs(t.queue_s_total) }}</td>
+      <td class="muted">Sent to TinyFish until the agent starts (TinyFish start-up / queue)</td></tr>
+    <tr><td>Agent time</td><td>{{ secs(t.agent_s_avg) }}</td><td>{{ secs(t.agent_s_max) }}</td><td>{{ secs(t.agent_s_total) }}</td>
+      <td class="muted">Agent working in the browser</td></tr>
+    <tr><td>Time to first action</td><td>{{ secs(t.first_action_s_avg) }}</td><td></td><td></td>
+      <td class="muted">Agent start until its first logged step (browser start + page load)</td></tr>
+    <tr><td>API: start run</td><td>{{ ms(t.api_submit_ms_avg) }}</td><td></td><td></td><td class="muted">POST /v1/automation/run-async</td></tr>
+    <tr><td>API: status check</td><td>{{ ms(t.api_poll_ms_avg) }}</td><td>{{ ms(t.api_poll_ms_max) }}</td><td>{{ t.api_calls }} calls</td>
+      <td class="muted">GET /v1/runs/{id}, every {{ d.settings.poll_interval_s }}s</td></tr>
+  </table>
+  <p class="muted" style="font-size:13px;margin:12px 0 0">
+    Waiting share: {{ (t.queue_share * 100)|round|int if t.queue_share is not none else '—' }}% of slot time ·
+    slots busy {{ (t.slot_use * 100)|round|int if t.slot_use is not none else '—' }}% of the search ·
+    rough total time at 4 / 8 at a time: {{ t.est_wall_s_at.get(4, '—') }}s / {{ t.est_wall_s_at.get(8, '—') }}s
+  </p>
+</div>
+
+{% if d.hints %}
+<div class="card">
+  <h2>Tuning hints <span class="muted" style="font-weight:400">— generated from this run</span></h2>
+  <ul class="hints">{% for h in d.hints %}<li>{{ h }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Timeline <span class="muted" style="font-weight:400">— grey: waiting in TinyFish queue · green: agent running</span></h2>
+  {% set span = (t.wall_s or 1) %}
+  <div class="timeline">
+    {% for l in d.lodges %}
+    {% set tl = l.timeline %}
+    <div class="tl-row">
+      <div class="tl-label">{{ l.lodge }}</div>
+      <div class="tl-track">
+        {% if tl.sent is not none %}
+          {% set run_start = tl.running if tl.running is not none else (tl.done if tl.done is not none else span) %}
+          <div class="tl-bar queue" style="left:{{ (tl.sent / span * 100)|round(2) }}%;width:{{ ((run_start - tl.sent) / span * 100)|round(2) }}%"></div>
+          {% if tl.running is not none %}
+          <div class="tl-bar run {{ l.outcome }}" style="left:{{ (tl.running / span * 100)|round(2) }}%;width:{{ (((tl.done if tl.done is not none else span) - tl.running) / span * 100)|round(2) }}%"></div>
+          {% endif %}
+        {% endif %}
+      </div>
+      <div class="tl-num">{{ secs(tl.done) }}</div>
+    </div>
+    {% endfor %}
+    <div class="tl-row"><div class="tl-label"></div><div class="tl-track axis"><span>0s</span><span>{{ '%.0f'|format(span / 2) }}s</span><span>{{ '%.0f'|format(span) }}s</span></div><div class="tl-num"></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>By booking system</h2>
+  <table>
+    <tr><th>Booking system</th><th>Lodges</th><th>Priced</th><th>Avg steps</th><th>Avg clicks</th><th>Avg agent time</th><th>Avg queue</th><th>Cost</th></tr>
+    {% for e in d.by_engine %}
+    <tr><td>{{ e.engine }}</td><td>{{ e.lodges }}</td><td>{{ e.priced }}</td><td>{{ e.avg_steps if e.avg_steps is not none else '—' }}</td>
+      <td>{{ e.avg_clicks if e.avg_clicks is not none else '—' }}</td><td>{{ secs(e.avg_agent_s) }}</td><td>{{ secs(e.avg_queue_s) }}</td><td>${{ '%.2f'|format(e.cost_usd) }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Per lodge</h2>
+  <table class="dense">
+    <tr><th>Lodge</th><th>Outcome</th><th>Steps</th><th>Clicks</th><th>Type</th><th>Scroll</th><th>Nav</th><th>Wait</th><th>Read</th>
+      <th>Repeats</th><th>Failed</th><th>Queue</th><th>Agent</th><th>1st action</th><th>Prices</th><th>Dates OK</th><th>Cost</th></tr>
+    {% for l in d.lodges %}
+    {% set bt = l.steps.by_type %}
+    <tr>
+      <td>{{ l.lodge }}<div class="muted" style="font-size:12px">{{ l.engine }}</div></td>
+      <td><span class="pill {{ l.outcome }}">{{ l.outcome.replace('_',' ') }}</span></td>
+      <td>{{ l.steps.total if l.steps.total is not none else '—' }}</td><td>{{ bt.click }}</td><td>{{ bt.type }}</td><td>{{ bt.scroll }}</td>
+      <td>{{ bt.navigate }}</td><td>{{ bt.wait }}</td><td>{{ bt.read }}</td>
+      <td class="{{ 'warn' if l.steps.repeated >= 2 else '' }}">{{ l.steps.repeated }}</td>
+      <td class="{{ 'warn' if l.steps.failed else '' }}">{{ l.steps.failed }}</td>
+      <td>{{ secs(l.latency.queue_s) }}</td><td>{{ secs(l.latency.agent_s) }}</td><td>{{ secs(l.latency.first_action_s) }}</td>
+      <td>{{ l.quality.comparable }}/{{ l.quality.rooms }}</td>
+      <td>{{ {True: '✓', False: '✗', None: '—'}[l.quality.dates_match] }}</td>
+      <td>{{ ('$%.2f'|format(l.cost.usd)) if l.cost.usd is not none else '—' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="muted" style="font-size:13px;margin:12px 0 0">Click, type, scroll, … are counted from each step's action text (TinyFish logs actions as free text). Steps logged can differ slightly from the step count TinyFish bills.</p>
+</div>
+
+<div class="card">
+  <h2>Run details <span class="muted" style="font-weight:400">— everything needed to reproduce or tune a lodge</span></h2>
+  {% for l in d.lodges %}
+  <details class="lodge-detail">
+    <summary><b>{{ l.lodge }}</b> <span class="muted">· {{ l.engine }} · {{ l.steps.total if l.steps.total is not none else '—' }} steps · {{ secs(l.latency.agent_s) }} · {{ l.outcome.replace('_',' ') }}</span></summary>
+    <div class="detail-grid">
+      <div><span class="k">Run ID</span>{{ l.run_id or '—' }}</div>
+      <div><span class="k">Run status</span>{{ l.run_status or '—' }}</div>
+      <div><span class="k">Timing source</span>{{ l.latency.timing_source }}</div>
+      <div><span class="k">Time on steps / between steps</span>{{ secs(l.latency.step_time_s) }} / {{ secs(l.latency.between_steps_s) }}</div>
+      <div><span class="k">API</span>start {{ ms(l.latency.submit_ms) }} · {{ l.latency.polls }} polls, avg {{ ms(l.latency.poll_ms_avg) }}, max {{ ms(l.latency.poll_ms_max) }}</div>
+      <div><span class="k">Steps per room returned</span>{{ l.steps.per_room if l.steps.per_room is not none else '—' }}</div>
+      <div><span class="k">Dates shown by page</span>{{ l.quality.dates_shown or '—' }}</div>
+      <div><span class="k">Currency</span>{{ l.quality.currency or '—' }}</div>
+      <div><span class="k">Settings sent</span>{{ l.settings | tojson }}</div>
+      <div><span class="k">Links</span>
+        {% if l.replay %}<a href="{{ l.replay }}" target="_blank">browser view</a>{% endif %}
+        {% if l.video_url %} · <a href="{{ l.video_url }}" target="_blank">recording</a> <span class="muted">(link expires ~15 min after the run)</span>{% endif %}
+        · <a href="{{ l.url }}" target="_blank">booking page used</a></div>
+    </div>
+    {% if l.error %}<div class="errors">Error: {{ l.error | tojson }}</div>{% endif %}
+    {% if l.profile_hint %}<div class="errors">TinyFish hint: {{ l.profile_hint | tojson }}</div>{% endif %}
+    {% if l.message %}<p class="muted">Agent note: {{ l.message }}</p>{% endif %}
+    {% if l.steps.slowest %}
+    <p><b>Slowest steps:</b> {% for s in l.steps.slowest %}#{{ s.n }} {{ '%.1f'|format(s.seconds) }}s ({{ s.type }}){% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if l.step_log %}
+    <table class="steplog">
+      <tr><th>#</th><th>Type</th><th>Action</th><th>Duration</th><th>Status</th><th></th></tr>
+      {% for st in l.step_log %}
+      <tr><td>{{ st.n }}</td><td>{{ st.type }}</td><td>{{ st.action }}</td><td>{{ st.duration or '' }}</td><td>{{ st.status or '' }}</td>
+        <td>{% if st.screenshot %}<a href="{{ st.screenshot }}" target="_blank">screenshot</a>{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">No step log returned for this run.</p>{% endif %}
+    <details><summary class="muted">Goal sent to the agent</summary><pre>{{ l.goal }}</pre></details>
+    {% if l.raw_result %}<details><summary class="muted">Raw agent output</summary><pre>{{ l.raw_result }}</pre></details>{% endif %}
+  </details>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Settings for this search</h2>
+  <pre>{{ d.settings | tojson(indent=2) }}</pre>
+</div>

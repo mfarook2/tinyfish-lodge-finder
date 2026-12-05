@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block head %}{% if not done %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block body %}
+{% include "_header.html" %}
+{% include "_results.html" %}
+{% endblock %}

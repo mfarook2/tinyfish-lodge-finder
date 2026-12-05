@@ -1,0 +1,51 @@
+{# Results: agents, cheapest per lodge, all rooms. Used by the web page and the saved report. #}
+<div class="card">
+  <h2>Agents</h2>
+  <table>
+    <tr><th>Lodge</th><th>Status</th><th>Steps</th><th>Agent time</th><th>Queue</th><th>Browser</th><th>Message</th></tr>
+    {% for r in results %}
+    <tr>
+      <td>{{ r.name }}<div class="muted" style="font-size:12px">{{ r.area }} · {{ r.engine }}</div></td>
+      <td><span class="pill {{ r.outcome or r.state }}">{{ r.outcome.replace('_',' ') if r.outcome else {'queued':'in TinyFish queue','waiting':'waiting','running':'running'}.get(r.state, r.state) }}</span></td>
+      <td>{{ r.steps if r.steps is not none else '—' }}</td>
+      <td>{{ (r.seconds|string + 's') if r.seconds else '—' }}</td>
+      <td>{{ (r.queue_seconds|string + 's') if r.queue_seconds else '—' }}</td>
+      <td>{% if r.streaming_url %}<a href="{{ r.streaming_url }}" target="_blank">{{ 'live view' if r.state == 'running' else 'browser view' }}</a>{% else %}—{% endif %}</td>
+      <td class="muted" style="font-size:13px">{{ r.message or '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if done %}
+<div class="card">
+  <h2>Cheapest per lodge <span class="muted" style="font-weight:400">— {{ trip.nights }} night(s), {{ trip.adults }} adult(s); trip total worked out from the price each lodge shows</span></h2>
+  <table>
+    <tr><th>Lodge</th><th>Room</th><th>Rate</th><th style="text-align:right">Trip total</th><th>Note</th></tr>
+    {% for c in cheapest %}
+    <tr><td>{{ c.lodge }}<div class="muted" style="font-size:12px">{{ c.area }}</div></td><td>{{ c.room }}</td><td>{{ c.rate }}</td>
+      <td style="text-align:right"><b>{% if c.trip_total is not none %}{{ c.currency }} {{ '{:,.0f}'.format(c.trip_total) }}{% else %}—{% endif %}</b></td>
+      <td class="muted">{{ c.note }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <h2 style="margin:0">All rooms</h2>
+    {% if downloads %}<div>{% for label, href in downloads %}<a href="{{ href }}">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+  </div>
+  <table>
+    <tr><th>Lodge</th><th>Room</th><th>Rate</th><th>Price (as shown)</th><th>What it covers</th><th>Guests</th><th style="text-align:right">Trip total</th><th>Note</th></tr>
+    {% for row in rows if row.price %}
+    <tr><td>{{ row.lodge }}</td><td>{{ row.room }}</td><td>{{ row.rate }}</td><td>{{ row.price }}</td><td class="muted">{{ row.basis }}</td>
+      <td>{{ row.guests if row.guests is not none else '' }}</td>
+      <td style="text-align:right"><b>{{ '{:,.0f}'.format(row.trip_total) if row.trip_total is not none else '—' }}</b></td>
+      <td class="muted">{{ row.flag }}</td></tr>
+    {% else %}
+    <tr><td colspan="8" class="muted">No lodge showed rooms for these dates.</td></tr>
+    {% endfor %}
+  </table>
+  <p class="muted" style="font-size:13px;margin:14px 0 0">Prices are copied as each lodge shows them. The trip total is worked out here only when the page makes the basis clear and the price is for this number of adults; check the lodge page before quoting.</p>
+</div>
+{% endif %}

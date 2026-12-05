@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lodge Finder · TinyFish demo</title>
+  {% block head %}{% endblock %}
+  <style>
+    :root { --ink:#1f2421; --muted:#6b726d; --line:#e3e1da; --bg:#faf8f3; --card:#fff;
+            --green:#2f6b4f; --green-bg:#e6f1ea; --amber:#8a5a12; --amber-bg:#fbf0dc;
+            --red:#9b2f2f; --red-bg:#f8e6e6; --grey-bg:#efeee9; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+    header { padding:18px 32px; border-bottom:1px solid var(--line); background:var(--card); display:flex; align-items:baseline; gap:14px; }
+    header h1 { font-size:19px; margin:0; font-weight:600; }
+    header span { color:var(--muted); font-size:13px; }
+    main { max-width:1240px; margin:28px auto; padding:0 24px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 24px; margin-bottom:20px; }
+    h2 { font-size:16px; margin:0 0 14px; font-weight:600; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+    input[type=date], input[type=number], select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; }
+    .lodges { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:8px 18px; margin-top:6px; }
+    .lodges label { color:var(--ink); font-size:14px; display:flex; gap:8px; align-items:flex-start; margin:0; }
+    .lodges small { color:var(--muted); display:block; font-size:12px; }
+    button, .btn { font:inherit; font-weight:600; background:var(--green); color:#fff; border:0; border-radius:8px; padding:10px 20px; cursor:pointer; text-decoration:none; display:inline-block; }
+    .btn.secondary { background:#fff; color:var(--green); border:1px solid var(--green); }
+    .errors { background:var(--red-bg); color:var(--red); border-radius:8px; padding:10px 14px; margin-bottom:14px; }
+    .mock { background:var(--amber-bg); color:var(--amber); border-radius:8px; padding:8px 14px; margin-bottom:18px; font-weight:600; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th { text-align:left; font-size:12px; color:var(--muted); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line); }
+    td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .pill { font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px; white-space:nowrap; }
+    .available { background:var(--green-bg); color:var(--green); }
+    .no_availability, .queued, .waiting { background:var(--grey-bg); color:var(--muted); }
+    .date_restriction { background:#e8eef8; color:#2d4f86; }
+    .no_public_availability, .running { background:var(--amber-bg); color:var(--amber); }
+    .could_not_complete, .failed { background:var(--red-bg); color:var(--red); }
+    .stats { display:flex; gap:28px; flex-wrap:wrap; }
+    .stat b { display:block; font-size:22px; font-weight:600; }
+    .stat span { color:var(--muted); font-size:13px; }
+    .muted { color:var(--muted); }
+    a { color:var(--green); }
+    .tabs { display:flex; gap:4px; margin-top:20px; border-bottom:1px solid var(--line); }
+    .tabs a { padding:8px 16px; text-decoration:none; color:var(--muted); border-bottom:2px solid transparent; font-weight:600; }
+    .tabs a.active { color:var(--green); border-bottom-color:var(--green); }
+    h2.section { font-size:18px; margin:34px 0 14px; }
+    .hints { margin:0; padding-left:20px; } .hints li { margin-bottom:6px; }
+    .timeline { font-size:13px; }
+    .tl-row { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+    .tl-label { width:190px; flex:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tl-track { position:relative; flex:1; height:16px; background:var(--grey-bg); border-radius:4px; }
+    .tl-track.axis { background:none; height:auto; display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+    .tl-bar { position:absolute; top:0; height:16px; border-radius:4px; }
+    .tl-bar.queue { background:#cfccc2; }
+    .tl-bar.run { background:#5f9f7f; } .tl-bar.run.could_not_complete { background:#c76a6a; }
+    .tl-bar.run.no_availability, .tl-bar.run.date_restriction { background:#8aa0c0; }
+    .tl-num { width:60px; flex:none; text-align:right; color:var(--muted); }
+    table.dense { font-size:13px; } table.dense td, table.dense th { padding:7px 6px; }
+    table.dense td:first-child { min-width:170px; }
+    td.warn { color:var(--red); font-weight:600; }
+    details.lodge-detail { border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:8px; }
+    details.lodge-detail summary { cursor:pointer; }
+    .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 20px; margin:12px 0; font-size:13px; word-break:break-all; }
+    .detail-grid .k { display:block; color:var(--muted); font-size:12px; }
+    table.steplog { font-size:12px; margin:8px 0; } table.steplog td { padding:4px 8px; }
+    pre { background:var(--grey-bg); padding:10px; border-radius:8px; font-size:12px; white-space:pre-wrap; word-break:break-word; }
+    header a { font-size:13px; margin-left:auto; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header><h1>Lodge Finder</h1><span>Live lodge availability from public booking pages · powered by TinyFish web agents</span>{% if not static_report %}<a href="/history">Past searches</a>{% endif %}</header>
+  <main>
+    {% if mock %}<div class="mock">MOCK MODE — results below are fake test data, not from TinyFish.</div>{% endif %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

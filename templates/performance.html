@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block head %}{% if not done %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block body %}
+{% include "_header.html" %}
+{% if not done %}<p class="muted">Search still running — numbers fill in as each lodge finishes (page refreshes every 5s).</p>{% endif %}
+{% include "_performance.html" %}
+{% endblock %}

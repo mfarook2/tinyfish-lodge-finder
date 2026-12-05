@@ -1,0 +1,78 @@
+$ python cli.py --checkin 2027-02-10 --checkout 2027-02-12 --adults 2
+Greater Kruger: 2027-02-10 → 2027-02-12 (2 nights), 2 adults, 10 lodges — 2 TinyFish agents at a time (max 30 steps / 240s each)…
+    2s  · Garonga Safari Camp: sent, waiting in TinyFish queue
+    2s  · Lukimbi Safari Lodge: sent, waiting in TinyFish queue
+  102s  ▶ Garonga Safari Camp: agent running — live view <link>
+  102s  ▶ Lukimbi Safari Lodge: agent running — live view <link>
+  234s  ✓ Garonga Safari Camp: available — 1 room(s) [29 steps]
+  234s  · Tintswalo Safari: sent, waiting in TinyFish queue
+  270s  ▶ Tintswalo Safari: agent running — live view <link>
+  397s  · Pondoro Game Lodge: sent, waiting in TinyFish queue
+  397s  ✓ Lukimbi Safari Lodge: could_not_complete — Could not set the requested check-in date of Wed 10 Feb 2027 and chec… [43 steps]
+  434s  ▶ Pondoro Game Lodge: agent running — live view <link>
+  468s  · Elephant Plains Game Lodge: sent, waiting in TinyFish queue
+  468s  · Inyati Game Lodge: sent, waiting in TinyFish queue
+  468s  ✓ Pondoro Game Lodge: available — 13 room(s) [4 steps]
+  468s  ✓ Tintswalo Safari: available — 2 room(s) [28 steps]
+  504s  ▶ Elephant Plains Game Lodge: agent running — live view <link>
+  504s  ▶ Inyati Game Lodge: agent running — live view <link>
+  539s  ✓ Elephant Plains Game Lodge: available — 1 room(s) [8 steps]
+  539s  ✓ Inyati Game Lodge: available — 2 room(s) [7 steps]
+  539s  · Nkorho Bush Lodge: sent, waiting in TinyFish queue
+  539s  · Umlani Bushcamp: sent, waiting in TinyFish queue
+  575s  ▶ Nkorho Bush Lodge: agent running — live view <link>
+  575s  ▶ Umlani Bushcamp: agent running — live view <link>
+  609s  ✓ Nkorho Bush Lodge: available — 4 room(s) [8 steps]
+  609s  ✓ Umlani Bushcamp: available — 3 room(s) [6 steps]
+  609s  · Africa on Foot: sent, waiting in TinyFish queue
+  609s  · Senalala Safari Lodge: sent, waiting in TinyFish queue
+  646s  ▶ Africa on Foot: agent running — live view <link>
+  646s  ▶ Senalala Safari Lodge: agent running — live view <link>
+  678s  ✓ Africa on Foot: available — 3 room(s) [6 steps]
+  678s  ✓ Senalala Safari Lodge: available — 1 room(s) [8 steps]
+CHEAPEST PER LODGE — 2 nights, 2 adults (trip total worked out from the price shown)
+  Africa on Foot              ZAR (R) 25,420  Hardekool Family Chalet       
+  Umlani Bushcamp             ZAR (R) 35,700  Hut 1 Rhino - Eco Hut (Doub…  
+  Elephant Plains Game Lodge      ZAR 45,400  Honeymoon Suite - Levies Ex…  
+  Senalala Safari Lodge       ZAR (R) 45,996  King Chalet with Waterhole …  
+  Pondoro Game Lodge              ZAR 49,200  Hardekool Chalet              
+  Nkorho Bush Lodge               ZAR 55,780  Standard Chalet 1             
+  Inyati Game Lodge               ZAR 74,000  Family Chalet                 
+  Garonga Safari Camp             ZAR 76,900  MCH CAMP                      
+  Tintswalo Safari               ZAR 154,920  EXPLORER SUITES               per person × adults
+  Lukimbi Safari Lodge                     —                                could not complete
+ALL ROOMS
+LODGE                   ROOM                      RATE            PRICE               GUESTS  TRIP TOTAL   FLAG                    STEPS
+----------------------  ------------------------  --------------  ------------------  ------  -----------  ----------------------  -----
+Elephant Plains Game …  Honeymoon Suite - Levie…  Fullboard       R22,700.00          2       45,400                               8    
+Inyati Game Lodge       Family Chalet             Fullboard       R37,000.00          2       74,000                               7    
+Inyati Game Lodge       Chalet                    Fullboard       R37,000.00          2       74,000                               7    
+Nkorho Bush Lodge       Standard Chalet 1         Fullboard       R27,890.00          2       55,780                               8    
+Nkorho Bush Lodge       Standard Chalet 2         Fullboard       R27,890.00          2       55,780                               8    
+Nkorho Bush Lodge       Standard Chalet 3         Fullboard       R27,890.00          2       55,780                               8    
+Nkorho Bush Lodge       Honeymoon Suite           Fullboard       R35,030.00          2       70,060                               8    
+Umlani Bushcamp         Hut 1 Rhino - Eco Hut (…  Fullboard       R17,850.00          2       35,700                               6    
+Umlani Bushcamp         Hut 2 Giraffe - Eco Hut…  Fullboard       R17,850.00          2       35,700                               6    
+Umlani Bushcamp         Hut 6 Wild Dog - Eco Hu…  Fullboard       R17,850.00          2       35,700                               6    
+Africa on Foot          Hardekool Family Chalet   Fullboard       R12,710.00          2       25,420                               6    
+Africa on Foot          Maroela Family Chalet     Fullboard       R12,710.00          2       25,420                               6    
+Africa on Foot          Rooibos King/Twin Chalet  Fullboard       R12,710.00          2       25,420                               6    
+Senalala Safari Lodge   King Chalet with Waterh…  All inclusive   R22,998.00          2       45,996                               8    
+Pondoro Game Lodge      Hardekool Chalet          Chalet Standa…  ZAR 49,200.00       2       49,200                               4    
+Pondoro Game Lodge      Maroela Chalet            Chalet Standa…  ZAR 49,200.00       2       49,200                               4    
+Pondoro Game Lodge      Wildevy Chalet            Chalet Standa…  ZAR 49,200.00       2       49,200                               4    
+Pondoro Game Lodge      Buffalo suite             Suite Promoti…  ZAR 69,700.00       2       69,700                               4    
+Pondoro Game Lodge      Buffalo suite             Suite Double …  ZAR 82,000.00       2       82,000                               4    
+Pondoro Game Lodge      Earth Suite               Suite Promoti…  ZAR 69,700.00       2       69,700                               4    
+Pondoro Game Lodge      Earth Suite               Suite Double …  ZAR 82,000.00       2       82,000                               4    
+Pondoro Game Lodge      Rock Suite                Suite Promoti…  ZAR 69,700.00       2       69,700                               4    
+Pondoro Game Lodge      Rock Suite                Suite Double …  ZAR 82,000.00       2       82,000                               4    
+Pondoro Game Lodge      Tree Suite                Suite Promoti…  ZAR 69,700.00       2       69,700                               4    
+Pondoro Game Lodge      Tree Suite                Suite Double …  ZAR 82,000.00       2       82,000                               4    
+Pondoro Game Lodge      Water Suite               Suite Promoti…  ZAR 69,700.00       2       69,700                               4    
+Pondoro Game Lodge      Water Suite               Suite Double …  ZAR 82,000.00       2       82,000                               4    
+Garonga Safari Camp     MCH CAMP                  DIRECT RACK     38,450.00 ZAR / N…  2       76,900                               29   
+Tintswalo Safari        EXPLORER SUITES           RACK (PER PER…  77,460.00 ZAR / F…  1       154,920      per person × adults     28   
+Tintswalo Safari        MANOR                     RACK (PER PER…  250,280.00 ZAR / …  2       250,280                              28   
+Lukimbi Safari Lodge                                                                                       could_not_complete      43   
+9 with rooms, 0 full, 0 date rule, 0 enquiry-only, 1 could not complete · 147 steps ≈ $2.35 · 678s

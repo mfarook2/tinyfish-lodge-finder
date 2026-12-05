@@ -1,0 +1,24 @@
+{# Search header with summary numbers and tabs. `tabs` is a list of (label, href, active). #}
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">{{ region }} · {{ trip.checkin.strftime('%a %d %b %Y') }} → {{ trip.checkout.strftime('%a %d %b %Y') }}</h2>
+      <div class="muted">{{ trip.nights }} night(s) · {{ trip.adults }} adult(s) · {{ results|length }} lodges ·
+        {{ concurrency }} agents at a time · {{ status_text }}</div>
+    </div>
+    {% if show_new_search %}<div><a class="btn secondary" href="/">New search</a></div>{% endif %}
+  </div>
+  {% if error %}<div class="errors" style="margin-top:14px">{{ error }}</div>{% endif %}
+  <div class="stats" style="margin-top:18px">
+    <div class="stat"><b>{{ s.available }}</b><span>with rooms</span></div>
+    <div class="stat"><b>{{ s.no_availability }}</b><span>full</span></div>
+    <div class="stat"><b>{{ s.date_restriction }}</b><span>date rule</span></div>
+    <div class="stat"><b>{{ s.no_public_availability }}</b><span>enquiry only</span></div>
+    <div class="stat"><b>{{ s.could_not_complete }}</b><span>could not complete</span></div>
+    <div class="stat"><b>{{ s.steps }}</b><span>agent steps</span></div>
+    <div class="stat"><b>${{ '%.2f'|format(s.cost_usd) }}</b><span>approx. cost</span></div>
+  </div>
+  {% if tabs %}
+  <nav class="tabs">{% for label, href, active in tabs %}<a href="{{ href }}" class="{{ 'active' if active else '' }}">{{ label }}</a>{% endfor %}</nav>
+  {% endif %}
+</div>

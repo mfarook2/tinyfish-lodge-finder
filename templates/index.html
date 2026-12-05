@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<form class="card" method="post" action="/search">
+  <h2>Trip request</h2>
+  {% if errors %}<div class="errors">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+  <div class="row">
+    <div><label>Region</label>
+      <select name="region"><option>{{ region }}</option></select></div>
+    <div><label>Check-in</label><input type="date" name="checkin" value="{{ checkin }}" required></div>
+    <div><label>Check-out</label><input type="date" name="checkout" value="{{ checkout }}" required></div>
+    <div><label>Adults</label><input type="number" name="adults" value="{{ adults }}" min="1" max="6" style="width:80px" required></div>
+    <div><button type="submit">Search lodges</button></div>
+  </div>
+
+  <h2 style="margin-top:24px">Lodges to check <span class="muted" style="font-weight:400">— one TinyFish agent per lodge, run in parallel</span></h2>
+  <div class="lodges">
+    {% for l in lodges %}
+    <label><input type="checkbox" name="lodge" value="{{ l.id }}" {% if l.id in selected %}checked{% endif %}>
+      <span>{{ l.name }}<small>{{ l.area }} · {{ l.engine }}</small></span></label>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin:18px 0 0;font-size:13px">Agents only read public booking pages. They never log in, fill in personal details or send an enquiry.</p>
+</form>
+{% endblock %}

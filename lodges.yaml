@@ -1,0 +1,69 @@
+# Lodges the demo searches. Public booking pages only — no logins, no enquiry forms.
+# Checked by hand on 4 Dec 2026: each page shows availability (and prices when rooms are free).
+#
+# engine: which booking system the page uses. It picks the step-by-step hint in the goal prompt.
+#   nightsbridge  - dates go in the URL (?startdate=YYYY-MM-DD&nights=N); results load by themselves
+#   siteminder    - dates can go straight into the URL ({checkin_dmy}, {checkout_dmy}, {adults})
+#   benson        - dates and adults go in the URL; the page opens on the room list; "Show Rates" gives price per adults
+#   resnova       - "Your adventure dates" picker, then "Search" (Lukimbi was removed: no reliable dated
+#                   link, 41-43 steps, failed 1 of 2 runs)
+#
+# Tested 4 Dec 2026: NightsBridge "From" price is per night and does not change with the number of nights;
+# "View rates and book" opens an inline list with the daily rate for 1, 2, 3... guests (no booking step).
+
+region: Greater Kruger
+
+lodges:
+  - id: elephant-plains
+    name: Elephant Plains Game Lodge
+    area: Sabi Sand
+    engine: nightsbridge
+    url: https://book.nightsbridge.com/11102?startdate={checkin_iso}&nights={nights}
+
+  - id: inyati
+    name: Inyati Game Lodge
+    area: Sabi Sand
+    engine: nightsbridge
+    url: https://book.nightsbridge.com/18139?startdate={checkin_iso}&nights={nights}
+
+  - id: nkorho
+    name: Nkorho Bush Lodge
+    area: Sabi Sand
+    engine: nightsbridge
+    url: https://book.nightsbridge.com/11076?startdate={checkin_iso}&nights={nights}
+
+  - id: umlani
+    name: Umlani Bushcamp
+    area: Timbavati
+    engine: nightsbridge
+    url: https://book.nightsbridge.com/12470?startdate={checkin_iso}&nights={nights}
+
+  - id: africa-on-foot
+    name: Africa on Foot
+    area: Klaserie
+    engine: nightsbridge
+    url: https://book.nightsbridge.com/13279?startdate={checkin_iso}&nights={nights}
+
+  - id: senalala
+    name: Senalala Safari Lodge
+    area: Greater Kruger
+    engine: nightsbridge
+    url: https://book.nightsbridge.com/18932?startdate={checkin_iso}&nights={nights}
+
+  - id: pondoro
+    name: Pondoro Game Lodge
+    area: Balule
+    engine: siteminder
+    url: https://app.thebookingbutton.com/properties/pondorogamelodgedirect?check_in_date={checkin_dmy}&check_out_date={checkout_dmy}&number_adults={adults}
+
+  - id: garonga
+    name: Garonga Safari Camp
+    area: Greater Makalali
+    engine: benson
+    url: https://app.bensonsoftware.com/widget/bookingengine?property=b3aff386-1000-40af-b890-af28d1472781&arrivalDate={checkin_iso}&departureDate={checkout_iso}&numberOfAdults={adults}
+
+  - id: tintswalo-safari
+    name: Tintswalo Safari
+    area: Manyeleti
+    engine: benson
+    url: https://app.bensonsoftware.com/widget/bookingengine?property=D61770C8-9108-486D-B749-C8E0049CE052&arrivalDate={checkin_iso}&departureDate={checkout_iso}&numberOfAdults={adults}

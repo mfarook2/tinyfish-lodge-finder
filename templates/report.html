@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+{% include "_header.html" %}
+<p class="muted">Saved {{ generated }} · Lodge Finder — live lodge availability from public booking pages, read by TinyFish web agents.
+  Jump to: <a href="#results">Results</a> · <a href="#performance">Performance</a></p>
+<h2 id="results" class="section">Results</h2>
+{% include "_results.html" %}
+<h2 id="performance" class="section">Performance &amp; diagnostics</h2>
+{% include "_performance.html" %}
+{% endblock %}
